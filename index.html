@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📚 کتاب‌خوان هوشمند</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #1e2b3a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: #fff;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        h1 { text-align: center; font-size: 28px; color: #1e2b3a; }
+        .sub { text-align: center; color: #7f8c8d; border-bottom: 2px solid #ecf0f1; padding-bottom: 15px; margin-bottom: 20px; }
+        
+        .step { display: none; }
+        .step.active { display: block; }
+
+        .step-title {
+            font-size: 20px; font-weight: 700; background: #e8f5e9;
+            padding: 8px 20px; border-radius: 40px; display: inline-block;
+            margin-bottom: 18px; border-right: 5px solid #2ecc71;
+        }
+
+        .question-box {
+            background: #f8faff; border-radius: 16px; padding: 15px 18px;
+            margin-bottom: 14px; border: 1px solid #eef2f7;
+        }
+        .question-text { font-weight: 600; font-size: 16px; margin-bottom: 10px; color: #1e2b3a; }
+        .options label {
+            display: block; background: #fff; padding: 10px 16px; margin-bottom: 8px;
+            border-radius: 50px; border: 2px solid #e0e5ee; cursor: pointer;
+            font-size: 14px; transition: 0.2s;
+        }
+        .options label:hover { border-color: #3498db; background: #edf3fe; }
+        .options input[type="radio"] { margin-left: 12px; accent-color: #2ecc71; transform: scale(1.1); }
+        .options label:has(input:checked) { border-color: #2ecc71; background: #e6f7ed; }
+
+        .btn {
+            width: 100%; padding: 15px; border: none; border-radius: 50px;
+            font-size: 18px; font-weight: 700; color: #fff;
+            background: #2ecc71; cursor: pointer; transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn:hover { background: #27ae60; transform: scale(1.02); }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-gold { background: #f39c12; }
+        .btn-gold:hover { background: #d68910; }
+
+        .reminder {
+            background: #fef9e7; border: 2px solid #f1c40f; border-radius: 14px;
+            padding: 10px 16px; margin-bottom: 16px; font-size: 14px;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .reminder a { color: #2980b9; font-weight: 700; text-decoration: none; }
+
+        .result-box {
+            background: #f0f7ff; border-radius: 20px; padding: 20px;
+            border: 2px dashed #2ecc71; text-align: center;
+        }
+        .result-box h2 { color: #1e2b3a; margin-bottom: 10px; }
+
+        .book-card {
+            background: #fff; border-radius: 18px; padding: 20px;
+            margin: 15px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            text-align: right; display: none;
+        }
+        .book-card.show { display: block; }
+        .book-card h3 { font-size: 22px; margin-bottom: 4px; }
+        .book-card .author { color: #7f8c8d; font-size: 15px; }
+        .book-card .info { background: #f8faff; padding: 12px; border-radius: 12px; margin: 10px 0; }
+        .book-card .summary { background: #ecf9f0; padding: 14px; border-radius: 12px; margin-top: 10px; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+        .badge-normal { background: #2ecc71; color: #fff; }
+        .badge-religious { background: #8e44ad; color: #fff; }
+        .badge-shahid { background: #e74c3c; color: #fff; }
+        .badge-science { background: #2980b9; color: #fff; }
+        .badge-history { background: #d35400; color: #fff; }
+        .badge-psychology { background: #16a085; color: #fff; }
+        .badge-philosophy { background: #7f8c8d; color: #fff; }
+        .badge-humor { background: #f39c12; color: #fff; }
+        .badge-motivational { background: #1abc9c; color: #fff; }
+
+        .channel-box {
+            background: #fef9e7; border: 2px solid #f1c40f; border-radius: 18px;
+            padding: 18px; margin: 15px 0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .channel-box a {
+            background: #1e2b3a; color: #fff; padding: 10px 30px;
+            border-radius: 50px; text-decoration: none; font-weight: 700;
+            margin: 8px 0;
+        }
+        .channel-box a:hover { background: #2c3e50; }
+        .btn-confirm {
+            background: #2ecc71; color: #fff; border: none;
+            padding: 10px 28px; border-radius: 50px; font-size: 16px;
+            font-weight: 700; cursor: pointer; margin-top: 8px;
+        }
+        .btn-confirm:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        /* ===== بخش حمایت مالی ===== */
+        .donation-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 3px solid #f39c12;
+        }
+        .donation-section h2 {
+            text-align: center;
+            color: #1e2b3a;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .donation-section .sub-donation {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .donation-box {
+            background: #fef9e7;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #f1c40f;
+        }
+        .donation-input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .donation-input-group input[type="text"],
+        .donation-input-group input[type="number"] {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            border: 2px solid #e0e5ee;
+            border-radius: 50px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .donation-input-group input:focus {
+            border-color: #f39c12;
+        }
+
+        /* دکمه‌های مبالغ جدید */
+        .donation-presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            justify-content: center;
+        }
+        .donation-presets button {
+            padding: 8px 16px;
+            border: 2px solid #e0e5ee;
+            border-radius: 50px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e2b3a;
+            transition: 0.3s;
+        }
+        .donation-presets button:hover {
+            border-color: #f39c12;
+            background: #fef9e7;
+        }
+        .donation-presets button.active-preset {
+            border-color: #f39c12;
+            background: #f39c12;
+            color: #fff;
+        }
+        .donation-presets button.free-amount {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+        .donation-presets button.free-amount:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .donation-presets button.free-amount.active-preset {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #e74c3c;
+        }
+
+        /* شماره کارت پنهان */
+        .card-number-box {
+            background: #fff;
+            border: 2px dashed #3498db;
+            border-radius: 16px;
+            padding: 15px;
+            margin: 12px 0;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e2b3a;
+            letter-spacing: 3px;
+            direction: ltr;
+        }
+        .card-number-box .hidden-part {
+            color: #f39c12;
+            font-size: 28px;
+        }
+        .card-number-box .visible-part {
+            color: #2ecc71;
+        }
+        .btn-show-card {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+        .btn-show-card:hover {
+            background: #2980b9;
+            transform: scale(1.02);
+        }
+        .btn-copy-card {
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+        .btn-copy-card:hover {
+            background: #27ae60;
+            transform: scale(1.02);
+        }
+        .card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .toast-message {
+            background: #27ae60;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            display: none;
+            margin-top: 8px;
+        }
+        .toast-message.show {
+            display: inline-block;
+        }
+
+        .btn-donate {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(145deg, #f39c12, #d68910);
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+        .btn-donate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+        .btn-donate:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* ===== لیست حامیان ===== */
+        .supporters-list {
+            margin-top: 25px;
+        }
+        .supporters-list h3 {
+            text-align: center;
+            color: #1e2b3a;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .supporter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8faff;
+            padding: 12px 18px;
+            border-radius: 50px;
+            margin-bottom: 8px;
+            border: 1px solid #eef2f7;
+            transition: 0.2s;
+        }
+        .supporter-item:hover {
+            border-color: #f39c12;
+        }
+        .supporter-item .rank {
+            font-weight: 700;
+            color: #f39c12;
+            margin-left: 12px;
+            font-size: 16px;
+        }
+        .supporter-item .name {
+            font-weight: 600;
+            color: #1e2b3a;
+            flex: 1;
+        }
+        .supporter-item .amount {
+            font-weight: 700;
+            color: #2ecc71;
+            font-size: 16px;
+        }
+        .supporter-item .badge-supporter {
+            background: #f39c12;
+            color: #fff;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            margin-right: 8px;
+        }
+        .no-supporter {
+            text-align: center;
+            color: #bdc3c7;
+            padding: 20px;
+        }
+        .clear-donation-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .clear-donation-btn:hover {
+            background: #c0392b;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 18px 15px; }
+            h1 { font-size: 22px; }
+            .donation-input-group { flex-direction: column; }
+            .donation-presets button { font-size: 12px; padding: 6px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📚 کتاب‌خوان هوشمند</h1>
+    <div class="sub">🎯 تیپ شخصیتی + علاقه → کتاب مناسب شما</div>
+
+    <!-- ===== مرحله ۱: ۱۰ سوال شخصیتی ===== -->
+    <div class="step active" id="step1">
+        <div class="step-title">🧠 مرحله ۱: تیپ شخصیتی</div>
+        <div class="reminder">📢 کانال <a href="https://eitaa.com/ketabkhanhair" target="_blank">@ketabkhanhair</a> را دنبال کنید.</div>
+        <div id="personalityQuestions"></div>
+        <button class="btn" id="btnStep1">➡️ مرحله بعد</button>
+    </div>
+
+    <!-- ===== مرحله ۲: ۱۲ سوال علاقه‌مندی ===== -->
+    <div class="step" id="step2">
+        <div class="step-title">📖 مرحله ۲: سلیقه‌ی کتابخوانی (۱۲ سوال)</div>
+        <div class="reminder">📢 عضویت در <a href="https://eitaa.com/ketabkhanhair" target="_blank">@ketabkhanhair</a> را فراموش نکنید.</div>
+        <div id="interestQuestions"></div>
+        <button class="btn" id="btnStep2">🎯 دریافت کتاب</button>
+    </div>
+
+    <!-- ===== مرحله ۳: نتیجه + حمایت مالی ===== -->
+    <div class="step" id="step3">
+        <div class="result-box">
+            <h2>📖 کتاب پیشنهادی شما</h2>
+            <div id="channelBox" class="channel-box">
+                <span style="font-weight:700;">📢 برای دیدن کتاب، عضو کانال شوید:</span>
+                <a href="https://eitaa.com/ketabkhanhair" target="_blank">👉 عضویت در کانال کتاب‌خوان 👈</a>
+                <button class="btn-confirm" id="confirmBtn">✅ عضویت را تایید می‌کنم</button>
+            </div>
+            <div id="bookCard" class="book-card">
+                <h3 id="bookTitle">📕 عنوان</h3>
+                <div class="author" id="bookAuthor">✍️ نویسنده</div>
+                <div class="badge" id="bookBadge">برون‌گرا | رمان</div>
+                <div class="info" id="bookInfo">ناشر • ۰ صفحه • سال</div>
+                <div class="summary" id="bookSummary"><strong>📝 خلاصه:</strong> متن</div>
+            </div>
+            <button class="btn btn-danger" id="resetBtn">🔄 شروع مجدد</button>
+        </div>
+
+        <!-- ===== بخش حمایت مالی ===== -->
+        <div class="donation-section">
+            <h2>💛 حمایت مالی از کتاب‌خوان</h2>
+            <div class="sub-donation">با حمایت شما، این مسیر ادامه پیدا می‌کند.</div>
+
+            <div class="donation-box">
+                <div class="donation-input-group">
+                    <input type="text" id="donorName" placeholder="نام شما (در لیست حامیان)" />
+                    <input type="number" id="donorAmount" placeholder="مبلغ (تومان)" min="1000" />
+                </div>
+
+                <!-- مبالغ جدید -->
+                <div class="donation-presets">
+                    <button data-amount="50000">۵۰,۰۰۰</button>
+                    <button data-amount="100000">۱۰۰,۰۰۰</button>
+                    <button data-amount="250000">۲۵۰,۰۰۰</button>
+                    <button data-amount="500000">۵۰۰,۰۰۰</button>
+                    <button data-amount="1000000">۱,۰۰۰,۰۰۰</button>
+                    <button data-amount="2000000">۲,۰۰۰,۰۰۰</button>
+                    <button data-amount="5000000">۵,۰۰۰,۰۰۰</button>
+                    <button class="free-amount" id="freeAmountBtn">✏️ مبلغ آزاد</button>
+                </div>
+
+                <!-- شماره کارت پنهان -->
+                <div style="margin: 15px 0;">
+                    <div class="card-number-box" id="cardDisplay">
+                        <span class="visible-part">۶۲۱۹</span>
+                        <span class="hidden-part">**** *** ****</span>
+                        <span class="visible-part">۵۹۳</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-show-card" onclick="showFullCard()">👁️ نمایش شماره کامل</button>
+                        <button class="btn-copy-card" onclick="copyCardNumber()">📋 کپی شماره کارت</button>
+                    </div>
+                    <div id="toastMessage" class="toast-message">✅ شماره کارت کپی شد!</div>
+                    <div style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:5px;">
+                        شماره کارت: ۶۲۱۹۸۶۱۴۵۳۳۹۹۵۹۳ (برای واریز وجه)
+                    </div>
+                </div>
+
+                <button class="btn-donate" id="donateBtn">💰 پرداخت و ثبت در لیست حامیان</button>
+            </div>
+
+            <!-- لیست حامیان -->
+            <div class="supporters-list">
+                <h3>🏆 حامیان کتاب‌خوان (بیشترین پرداخت)</h3>
+                <div id="supportersContainer">
+                    <div class="no-supporter">هنوز حامی‌ای ثبت نشده است. اولین نفر باشید! 💛</div>
+                </div>
+                <div style="text-align:center; margin-top:10px;">
+                    <button class="clear-donation-btn" id="clearDonationBtn">🗑️ پاک کردن لیست حامیان</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ================================================================
+    //  ۱. سوالات شخصیتی (۱۰ سوال)
+    // ================================================================
+    var pQuestions = [
+        { q: "در مهمانی‌ها، معمولاً …", opts: ["با افراد جدید صحبت می‌کنم", "با چند نفر آشنا معاشرت می‌کنم", "تنها می‌مانم و تماشا می‌کنم", "زود خسته می‌شوم و می‌روم"] },
+        { q: "بیشتر به کدام موضوع علاقه دارید？", opts: ["ایده‌های انتزاعی و آینده", "واقعیت‌های ملموس و حال", "احساسات و روابط انسانی", "منطق و تحلیل"] },
+        { q: "چه چیزی برای شما مهم‌تر است？", opts: ["حقایق و داده‌ها", "شهود و احساس درونی", "تجربه‌ی عملی", "نظریه و فلسفه"] },
+        { q: "در تصمیم‌گیری‌ها، بیشتر به چه چیزی تکیه می‌کنید؟", opts: ["منطق و عقل", "احساسات و ارزش‌ها", "نظر دیگران", "تجربه‌ی قبلی"] },
+        { q: "برنامه‌ریزی برای تعطیلات را چگونه دوست دارید؟", opts: ["همه چیز را دقیق برنامه‌ریزی می‌کنم", "چند مورد را مشخص می‌کنم", "اصلاً برنامه ندارم", "از دیگران می‌خواهم برنامه بدهند"] },
+        { q: "در کار گروهی، معمولاً …", opts: ["رهبری می‌کنم و نظم می‌دهم", "همکاری می‌کنم و پیشنهاد می‌دهم", "تکلیف خود را انجام می‌دهم", "از گروه فاصله می‌گیرم"] },
+        { q: "چه نوع کتابی بیشتر جذب‌تان می‌کند؟", opts: ["علمی و فلسفی", "رمان و داستان", "تاریخی و بیوگرافی", "روانشناسی و خودشناسی"] },
+        { q: "واکنش شما به یک مشکل جدید چیست؟", opts: ["تحلیل می‌کنم و راهکار می‌دهم", "از دیگران کمک می‌گیرم", "آزمون و خطا می‌کنم", "نادیده می‌گیرم"] },
+        { q: "در محیط کار، چه نقشی را ترجیح می‌دهید؟", opts: ["مدیریت و سازمان‌دهی", "خلاقیت و ایده‌پردازی", "اجرای دقیق دستورات", "پشتیبانی و همدلی"] },
+        { q: "چه زمانی بیشتر احساس رضایت می‌کنید؟", opts: ["وقتی به هدفی بزرگ می‌رسم", "وقتی با عزیزانم هستم", "وقتی چیز جدیدی یاد می‌گیرم", "وقتی آرامش دارم"] }
+    ];
+
+    // ================================================================
+    //  ۲. سوالات علاقه‌مندی (۱۲ سوال)
+    // ================================================================
+    var iQuestions = [
+        {
+            q: "کدام سبک کتاب را بیشتر دوست دارید؟",
+            opts: ["رمان و داستان", "علمی و تکنولوژی", "تاریخی و بیوگرافی", "روانشناسی و خودشناسی", "مذهبی و عرفانی", "خاطرات شهدا و دفاع مقدس", "کتاب‌های طنز", "انگیزشی و موفقیت"],
+            category: ["novel", "science", "history", "psychology", "religious", "shahid", "humor", "motivational"]
+        },
+        {
+            q: "موضوع مورد علاقه‌تان در کتاب چیست؟",
+            opts: ["داستان‌های جذاب", "واقعیت‌های علمی", "رویدادهای تاریخی", "تحلیل رفتار انسان", "اخلاق و معنویت", "حماسه و ایثار", "زندگی روزمره و خنده", "راه‌های پیشرفت"],
+            category: ["novel", "science", "
